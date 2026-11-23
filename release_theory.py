@@ -13,9 +13,11 @@ F is the fraction of the dose released. Two things follow, and both are testable
      W1 to W2 to W3, so t50 should go up 4x each step (1 : 4 : 16).
   2. Early on, F = (2 / L) * sqrt(D t / pi). Release is fastest at the very start.
 
-D (the dye's diffusion coefficient in the gel) is the one unknown. A molecule the
-size of Brilliant Blue FCF (793 g/mol) should have D of roughly 4-6 x 10^-10 m^2/s
-in water (Stokes-Einstein estimate); a dilute agar gel slows that only a little.
+D (the dye's diffusion coefficient in the gel) is the one unknown. Reference points:
+fluorescein (332 g/mol) has D of about 4.9 x 10^-10 m^2/s in water, and small
+molecules in agarose gels diffuse only 10-20% slower than in water (Lead et al.
+2003, Environ Sci Technol). Brilliant Blue FCF is a bigger molecule (793 g/mol), so
+its D should be a little lower: about 4 x 10^-10 m^2/s, plausibly 3 to 6 x 10^-10.
 The experiment measures D three times, once per shape. If the physics is right,
 the three values should agree.
 
@@ -32,8 +34,8 @@ import numpy as np
 # opening 78 mm^2). 1-D theory says depth alone sets the release speed, so W2N
 # should release the same FRACTION of its dose over time as W2.
 WELLS = {"W1": 3.2, "W2": 6.4, "W2N": 6.4, "W3": 12.8}
-D_GUESS = 5e-10            # m^2/s, estimate; the experiment measures it
-D_RANGE = (3.5e-10, 7e-10)  # plausible band, drawn as shading
+D_GUESS = 4e-10            # m^2/s, estimate; the experiment measures it
+D_RANGE = (3e-10, 6e-10)   # plausible band, drawn as shading
 T50_CONST = 0.19674        # D t50 / L^2 at F = 0.5 for this geometry
 OUT = Path("results")
 
@@ -123,7 +125,7 @@ def main():
     axes[1].minorticks_off()
     axes[1].set_xticklabels(["0.25", "1", "4", "16", "64"])
     axes[1].set_title("Log time: double the depth, 4x later", loc="left", fontsize=10)
-    fig.text(0.01, 0.01, "Shading: D from 3.5 to 7 × 10⁻¹⁰ m²/s. Theory: 1-D diffusion from a sealed-floor slab (Crank 1975).",
+    fig.text(0.01, 0.01, "Shading: D from 3 to 6 × 10⁻¹⁰ m²/s. Theory: 1-D diffusion from a sealed-floor slab (Crank 1975).",
              fontsize=7, color="0.4")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(OUT / "predicted_release.png", dpi=200)
