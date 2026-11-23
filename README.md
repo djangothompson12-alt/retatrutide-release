@@ -6,6 +6,10 @@ Three 3D-printed PLA cups each hold the same 1.0 cm³ of dye-loaded agar gel, in
 
 A simple one-compartment drug-level model then asks how release speed changes weekly peaks and troughs for a drug with a 6-day half-life and once-weekly dosing (as reported for retatrutide). This is a teaching model, not a prediction of real drug levels, and not medical advice. No drugs are used: only food dye, agar and water.
 
+## Interactive summary
+
+`docs/index.html` is a one-page interactive summary (live diffusion simulation and the trial re-analysis). With GitHub Pages switched on (Settings → Pages → branch `main`, folder `/docs`) it is served at `https://djangothompson12-alt.github.io/retatrutide-release/`.
+
 ## Part 2
 
 [`part2/`](part2/) re-analyses the retatrutide phase 2 trial: two pairs of groups reached the same final dose from different starting doses. Does the starting dose explain nausea beyond the final dose?
