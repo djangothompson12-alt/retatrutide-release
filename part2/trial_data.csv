@@ -1,0 +1,12 @@
+trial,arm,target_mg,schedule_mg_by_4wk_block,n_safety,nausea_n,nausea_pct,vomiting_n,diarrhea_n,constipation_n,discontinued_ae_n,discontinued_ae_pct,source,schedule_status
+phase2,placebo,0,0,70,8,11,1,8,2,0,0,"Jastreboff 2023 NEJM 389:514 Table 3",given
+phase2,1 mg,1,1,69,10,14,2,6,5,5,7,"Jastreboff 2023 NEJM 389:514 Table 3",given
+phase2,4 mg (start 2),4,2-4,33,6,18,4,4,5,2,6,"Jastreboff 2023 NEJM 389:514 Table 3",ASSUMED: escalation every 4 weeks per main text; check Fig S1
+phase2,4 mg (start 4),4,4,33,12,36,4,4,2,3,9,"Jastreboff 2023 NEJM 389:514 Table 3",given
+phase2,8 mg (start 2),8,2-4-8,35,6,17,2,7,4,5,14,"Jastreboff 2023 NEJM 389:514 Table 3",ASSUMED: check Fig S1
+phase2,8 mg (start 4),8,4-8,35,21,60,9,7,4,2,6,"Jastreboff 2023 NEJM 389:514 Table 3",ASSUMED: check Fig S1
+phase2,12 mg (start 2),12,2-4-8-12,62,28,45,12,9,10,10,16,"Jastreboff 2023 NEJM 389:514 Table 3",ASSUMED: check Fig S1
+triumph1,placebo,0,0,,,14.8,,,,,4.9,"TRIUMPH-1 as reported by AJMC/HCPLive; verify against Jastreboff 2026 NEJM",given
+triumph1,4 mg,4,2-4,,,28.6,,,,,4.1,"TRIUMPH-1 as reported by AJMC/HCPLive; verify against Jastreboff 2026 NEJM",given (start 2 mg; 4-weekly steps)
+triumph1,9 mg,9,2-4-6-9,,,38.4,,,,,6.9,"TRIUMPH-1 as reported by AJMC/HCPLive; verify against Jastreboff 2026 NEJM",ASSUMED step sizes; verify in paper
+triumph1,12 mg,12,2-4-6-9-12,,,42.4,,,,,11.3,"TRIUMPH-1 as reported by AJMC/HCPLive; verify against Jastreboff 2026 NEJM",ASSUMED step sizes; verify in paper

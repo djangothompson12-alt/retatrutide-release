@@ -1,0 +1,34 @@
+
+Same final dose, different start (Fisher exact test on nausea counts):
+  4 mg (start 2): 6/33  vs  4 mg (start 4): 12/33   p = 0.1661
+  8 mg (start 2): 6/35  vs  8 mg (start 4): 21/35   p = 0.0005
+
+Logistic models of nausea (phase 2, 7 groups, 407 people). Lower AIC = better trade-off of fit vs complexity.
+  model                                          params      AIC  misfit p
+  drug vs placebo only                                2    384.7     0.000
+  final dose                                          3    370.3     0.001
+  starting dose                                       3    369.2     0.002
+  starting + final dose                               4    359.8     0.120
+  unadapted exposure (tau 3 wk, fitted)               4    369.0     0.002
+  (misfit p: small = the model's predictions disagree with the observed group rates)
+
+Does starting dose add information once final dose is known?  LR test p = 0.0004
+Does final dose add information once starting dose is known?  LR test p = 0.0007
+Odds ratio for nausea per +1 mg starting dose: 1.58;  per +1 mg final dose: 1.13
+
+Observed vs fitted nausea % (starting + final dose model):
+  placebo          observed  11.4%   fitted  11.4%
+  1 mg             observed  14.5%   fitted  10.8%
+  4 mg (start 2)   observed  18.2%   fitted  21.5%
+  4 mg (start 4)   observed  36.4%   fitted  40.5%
+  8 mg (start 2)   observed  17.1%   fitted  30.8%
+  8 mg (start 4)   observed  60.0%   fitted  52.5%
+  12 mg (start 2)  observed  45.2%   fitted  41.9%
+
+TRIUMPH-1 (different trial, 80 weeks, not used in fitting). Phase 2 'starting + final' model predicts:
+  4 mg     predicted  21.5%   reported  28.6%
+  9 mg     predicted  33.4%   reported  38.4%
+  12 mg    predicted  41.9%   reported  42.4%
+  (placebo nausea: phase 2 11%, TRIUMPH-1 14.8%: populations differ, compare the pattern)
+
+Saved results to part2/results/

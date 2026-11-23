@@ -6,6 +6,10 @@ Three 3D-printed PLA cups each hold the same 1.0 cm³ of dye-loaded agar gel, in
 
 A simple one-compartment drug-level model then asks how release speed changes weekly peaks and troughs for a drug with a 6-day half-life and once-weekly dosing (as reported for retatrutide). This is a teaching model, not a prediction of real drug levels, and not medical advice. No drugs are used: only food dye, agar and water.
 
+## Part 2
+
+[`part2/`](part2/) re-analyses the retatrutide phase 2 trial: two pairs of groups reached the same final dose from different starting doses. Does the starting dose explain nausea beyond the final dose?
+
 ## Predictions first
 
 [`PREDICTIONS.md`](PREDICTIONS.md) was committed **before the experiment ran**. Check its commit date against the data.
@@ -18,6 +22,7 @@ A simple one-compartment drug-level model then asks how release speed changes we
 | `release_theory.py` | Diffusion prediction for each cup |
 | `analyse_group_photos.py` | Photos → release curves, half-release times and a fitted diffusion coefficient per cup |
 | `pk_model.py` | Release speed → weekly peak-to-trough ratio |
+| `part2/` | Re-analysis of published trial data: starting vs final dose and nausea |
 | `tests/` | Generates fake photos with a known answer and runs the whole pipeline |
 | `example-output/` | Predictions and a fake-data run, made before any real data |
 
@@ -31,6 +36,7 @@ sh tests/run_pipeline_test.sh
 
 - [x] Predictions committed
 - [ ] Experiment run
+- [x] Part 2 trial re-analysis (data to be double-checked against the papers)
 - [ ] Results and write-up
 
 ## References
