@@ -1,0 +1,23 @@
+Matched pairs: same trial, same final dose, starting dose 4 mg vs 2 mg
+  obesity          4 mg: start 2 mg 6/33 (18%)   start 4 mg 12/33 (36%)   OR 2.46
+  obesity          8 mg: start 2 mg 6/35 (17%)   start 4 mg 21/35 (60%)   OR 6.73
+  type 2 diabetes  4 mg: start 2 mg 2/23 (9%)   start 4 mg 6/24 (25%)   OR 3.02
+  type 2 diabetes  8 mg: start 2 mg 7/26 (27%)   start 4 mg 10/24 (42%)   OR 1.88
+  Common odds ratio, all 4 pairs:        3.44 (95% CI 1.88-6.31), CMH p = 0.00008
+  Diabetes trial alone (2 pairs):        2.38 (95% CI 0.90-6.26), CMH p = 0.127
+  Do the 4 pairs disagree? Woolf test p = 0.41 (large p = consistent)
+
+Out-of-sample: obesity-trial model applied to the diabetes trial (only its baseline re-fitted)
+  placebo          observed   4.4%   start+final model   5.9%   final-only model   5.9%
+  0.5 mg           observed   4.3%   start+final model   4.2%   final-only model   8.9%
+  4 mg (start 2)   observed   8.7%   start+final model  11.7%   final-only model  13.5%
+  4 mg (start 4)   observed  25.0%   start+final model  24.7%   final-only model  13.5%
+  8 mg (start 2)   observed  26.9%   start+final model  17.6%   final-only model  21.0%
+  8 mg (start 4)   observed  41.7%   start+final model  34.7%   final-only model  21.0%
+  12 mg (start 2)  observed  19.6%   start+final model  25.8%   final-only model  31.2%
+  Misfit: start+final deviance 3.3 on 6 df (p = 0.78);  final-only deviance 13.4 (p = 0.038)
+
+Pooled model, both trials (separate baselines; shared dose effects)
+  Odds ratio per mg of starting dose: 1.63 (95% CI 1.33-1.99);  per mg of final dose: 1.12
+  Starting dose adds information beyond final dose: LR p = 0.000002
+  Starting-dose effect differs between trials? LR p = 0.69 (large p = consistent)

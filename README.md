@@ -12,7 +12,7 @@ A simple one-compartment drug-level model then asks how release speed changes we
 
 ## Part 2
 
-[`part2/`](part2/) re-analyses the retatrutide phase 2 trial: two pairs of groups reached the same final dose from different starting doses. Does the starting dose explain nausea beyond the final dose?
+[`part2/`](part2/) re-analyses the retatrutide phase 2 trial: two pairs of groups reached the same final dose from different starting doses. Does the starting dose explain nausea beyond the final dose? It does, and the result replicates in the separate type 2 diabetes phase 2 trial.
 
 ## Predictions first
 

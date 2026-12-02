@@ -146,13 +146,14 @@ footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 <li><b>Starting dose still matters once final dose is known</b> (likelihood-ratio p = 0.0004).</li>
 <li><b>Per mg, the starting dose weighs about 4 times as much:</b> odds of nausea rise by a factor of 1.58 per mg of starting dose, 1.13 per mg of final dose.</li>
 <li><b>It holds outside the data it was fitted on.</b> For the phase 3 TRIUMPH-1 trial, where everyone started at 2 mg, the model predicts 21%, 33% and 42% nausea at 4, 9 and 12 mg; reported: 28.6%, 38.4% and 42.4%.</li>
+<li><b>It replicates in a second trial.</b> The type 2 diabetes phase 2 trial used the same design. Across all four matched pairs, starting at 4 mg multiplied the odds of nausea by 3.4 (95% interval 1.9–6.3), and the model fitted on the obesity trial predicted the diabetes trial's groups without refitting.</li>
 <li><b>A simple "gradual adaptation" model failed.</b> The very first exposure seems to matter more than a smooth catch-up predicts.</li>
 </ul>
 </div>
 </div>
 
 <div class="note">
-<p><b>What this does and doesn't show.</b> It is a re-analysis of published group totals: 7 groups, compared after seeing the data, with one outside check. It is about nausea, the side effect with the best data, not mood or anhedonia. It is not medical advice and not a dosing guide; dose decisions belong to prescribers and trial protocols.</p>
+<p><b>What this does and doesn't show.</b> It is a re-analysis of published group totals from two trials: models were compared after seeing the first trial, then tested on the second. It is about nausea, the side effect with the best data, not mood or anhedonia. It is not medical advice and not a dosing guide; dose decisions belong to prescribers and trial protocols.</p>
 </div>
 </div>
 </section>
@@ -178,7 +179,7 @@ footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 <footer class="band">
 <div class="wrap">
 <p>Code, data and the predictions (committed before the experiment): <a href="https://github.com/djangothompson12-alt/retatrutide-release">github.com/djangothompson12-alt/retatrutide-release</a></p>
-<p>Sources: Jastreboff et al., NEJM 2023;389:514 (phase 2, Table 3) · TRIUMPH-1 phase 3 results as reported Nov 2026 · Urva et al., Lancet 2022;400:1869 · Crank, The Mathematics of Diffusion, 1975 · Nauck et al., Diabetes 2011;60:1561.</p>
+<p>Sources: Jastreboff et al., NEJM 2023;389:514 (phase 2, Table 3) · Rosenstock et al., Lancet 2023;402:529 (phase 2 in type 2 diabetes, Table 3) · TRIUMPH-1 phase 3 results as reported Nov 2026 · Urva et al., Lancet 2022;400:1869 · Crank, The Mathematics of Diffusion, 1975 · Nauck et al., Diabetes 2011;60:1561.</p>
 <p>Claude (Anthropic) helped plan the work and write the analysis code. The experiment, data checking and conclusions are the author's.</p>
 </div>
 </footer>
