@@ -52,3 +52,19 @@ The theory assumes the water carries dye away as fast as it leaves the gel. Betw
 ## What this experiment can't show
 
 It says nothing about retatrutide itself, the body, or side effects. The drug-level model (pk_model.py) only illustrates what a given release shape would do to weekly peaks and troughs, and the link from jar hours to body days is an assumption.
+
+## Addendum, 3 December 2026 (still before any data)
+
+Added after realising the right real-world analogy is an **injectable gel depot under the skin** (retatrutide is a subcutaneous injection), and that real long-acting injectables often add a drug-free rate-controlling layer.
+
+New cup **W3C**: a W3 cup (12.8 mm deep, 78 mm² opening) with 0.5 cm³ of dye gel in its bottom 6.4 mm and drug-free gel above it. Same dye dose and opening as W2N, so **W2N vs W3C isolates the barrier layer**. Same diffusion theory, same D (4 × 10⁻¹⁰ m²/s), solved for a dye-loaded bottom layer:
+
+| | W2N (no barrier) | W3C (6.4 mm barrier) |
+|---|---|---|
+| First 5% released | about 6 minutes | about 7 hours |
+| Half released | about 5.6 h | about 38 h (range 26–51 h) |
+| Fastest release | at the start (a burst) | about 13 h in, roughly 360× slower |
+| Released by 72 h | about 100% | about 76% |
+
+6. **The barrier removes the burst.** W3C should show a lag of several hours before release starts, and no initial burst; W2N should release fastest at the very start.
+7. **Same material, same D.** The D fitted to W3C with the two-layer model should agree with the other cups'. If W3C releases much faster than predicted, the layers may not have bonded (a gap or crack lets water reach the dye).

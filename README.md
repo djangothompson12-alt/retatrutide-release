@@ -2,7 +2,7 @@
 
 A home experiment testing diffusion theory, and what release speed would mean for a once-weekly drug.
 
-Three 3D-printed PLA cups each hold the same 1.0 cm³ of dye-loaded agar gel, in wells 3.2, 6.4 and 12.8 mm deep. Dye can only leave through the open top, so release should follow one-dimensional diffusion: half-release time scales with depth squared, giving a predicted ratio of **1 : 4 : 16**. A fourth, control cup is as deep as the middle one but as narrow as the deepest. It tests whether depth or opening size sets the speed; theory says depth. Release is measured over 72 hours by photographing all jars together, with calibration jars in every photo.
+The cups model an **injectable gel depot under the skin**. Three 3D-printed PLA cups each hold the same 1.0 cm³ of dye-loaded agar gel, in wells 3.2, 6.4 and 12.8 mm deep. Dye can only leave through the open top, so release should follow one-dimensional diffusion: half-release time scales with depth squared, giving a predicted ratio of **1 : 4 : 16**. A fourth, control cup is as deep as the middle one but as narrow as the deepest. It tests whether depth or opening size sets the speed; theory says depth. A fifth design, the **coated depot**, puts a drug-free gel layer over the dye gel: theory predicts it removes the initial burst entirely (prediction added 3 Dec, still before any data). Release is measured over 72 hours by photographing all jars together, with calibration jars in every photo.
 
 A simple one-compartment drug-level model then asks how release speed changes weekly peaks and troughs for a drug with a 6-day half-life and once-weekly dosing (as reported for retatrutide). This is a teaching model, not a prediction of real drug levels, and not medical advice. No drugs are used: only food dye, agar and water.
 
@@ -22,7 +22,7 @@ A simple one-compartment drug-level model then asks how release speed changes we
 
 | File | What it does |
 |---|---|
-| `print-files/` | STL files for the three test cups (watertight, 1,000 mm³ wells) and the control cup (500 mm³) |
+| `print-files/` | STL files for the cups, a one-cup test print and the 20-cup QIDI Q2 plate |
 | `release_theory.py` | Diffusion prediction for each cup |
 | `analyse_group_photos.py` | Photos → release curves, half-release times and a fitted diffusion coefficient per cup |
 | `pk_model.py` | Release speed → weekly peak-to-trough ratio |

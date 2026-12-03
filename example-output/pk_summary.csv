@@ -3,6 +3,7 @@ instant,,1.0,0.446,2.24
 "W1 cup (predicted), t50 0.14 d",0.136,0.91,0.453,2.01
 "W2 cup (predicted), t50 0.54 d",0.544,0.807,0.494,1.64
 "W3 cup (predicted), t50 2.18 d",2.176,0.728,0.579,1.26
+"W3C coated depot (predicted), t50 3.72 d",3.719,0.714,0.62,1.15
 
 sweep: release_t50_days,peak_to_trough_first_order,peak_to_trough_well_diffusion
 0.01,2.241,2.233

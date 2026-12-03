@@ -33,30 +33,49 @@ import numpy as np
 # W2N is the control: same 6.4 mm depth as W2 but a narrow 10 mm well (0.5 cm^3,
 # opening 78 mm^2). 1-D theory says depth alone sets the release speed, so W2N
 # should release the same FRACTION of its dose over time as W2.
-WELLS = {"W1": 3.2, "W2": 6.4, "W2N": 6.4, "W3": 12.8}
+WELLS = {"W1": 3.2, "W2": 6.4, "W2N": 6.4, "W3": 12.8, "W3C": 12.8}
+# W3C is the "coated depot": a W3 cup with dye gel only in its bottom 6.4 mm and a
+# drug-free gel layer on top (a rate-controlling barrier). Same dye dose and opening
+# as W2N, so W2N vs W3C isolates the effect of the barrier.
+LOADED = {"W3C": 6.4}   # depth of the dye-loaded layer, mm (others: the full well)
 D_GUESS = 4e-10            # m^2/s, estimate; the experiment measures it
 D_RANGE = (3e-10, 6e-10)   # plausible band, drawn as shading
 T50_CONST = 0.19674        # D t50 / L^2 at F = 0.5 for this geometry
 OUT = Path("results")
 
 
-def fraction_released(t_h, depth_mm, D=D_GUESS, terms=200):
-    """Fraction of dose released after t_h hours from a well of depth_mm (sealed floor)."""
+def fraction_released(t_h, depth_mm, D=D_GUESS, loaded_mm=None, terms=200):
+    """Fraction of dose released after t_h hours from a well of depth_mm (sealed floor).
+    loaded_mm: dye only in the bottom loaded_mm of the gel, drug-free gel above it
+    (same D in both layers). Eigenfunction expansion of the slab problem (Crank 1975)."""
     shape = np.shape(t_h)
     t = np.atleast_1d(np.asarray(t_h, dtype=float)) * 3600.0
     L = depth_mm / 1000.0
+    h = L if loaded_mm is None else loaded_mm / 1000.0
     n = np.arange(terms)[:, None]
-    m = (2 * n + 1) ** 2
-    s = (8.0 / (m * math.pi ** 2)) * np.exp(-m * math.pi ** 2 * D * t[None, :] / (4 * L ** 2))
-    f = 1.0 - s.sum(axis=0)
+    lam = (2 * n + 1) * math.pi / (2 * L)
+    remaining = np.sum((2 / L) * np.sin(lam * h) * ((-1.0) ** n) / lam ** 2 * np.exp(-lam ** 2 * D * t[None, :]), axis=0)
+    f = 1.0 - remaining / h
     return np.clip(f, 0.0, 1.0).reshape(shape)
+
+
+def t50_numeric(depth_mm, D=D_GUESS, loaded_mm=None):
+    """Half-release time in hours for any loading (bisection)."""
+    lo, hi = 0.0, 10000.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if float(fraction_released(mid, depth_mm, D, loaded_mm)) < 0.5:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
 
 
 def t50_hours(depth_mm, D=D_GUESS):
     return T50_CONST * (depth_mm / 1000.0) ** 2 / D / 3600.0
 
 
-def fit_D(t_h, frac, depth_mm):
+def fit_D(t_h, frac, depth_mm, loaded_mm=None):
     """Best-fit D (m^2/s) for measured fraction-released points. Grid search in log D,
     then refine. Plain least squares; good enough for 10 points and robust to NaNs."""
     t_h, frac = np.asarray(t_h, float), np.asarray(frac, float)
@@ -65,11 +84,11 @@ def fit_D(t_h, frac, depth_mm):
     if len(t_h) < 3:
         return np.nan, np.nan
     grid = np.logspace(-11, -8, 400)
-    sse = np.array([np.sum((fraction_released(t_h, depth_mm, d) - frac) ** 2) for d in grid])
+    sse = np.array([np.sum((fraction_released(t_h, depth_mm, d, loaded_mm) - frac) ** 2) for d in grid])
     i = int(np.argmin(sse))
     lo, hi = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
     fine = np.linspace(lo, hi, 200)
-    sse_f = np.array([np.sum((fraction_released(t_h, depth_mm, d) - frac) ** 2) for d in fine])
+    sse_f = np.array([np.sum((fraction_released(t_h, depth_mm, d, loaded_mm) - frac) ** 2) for d in fine])
     j = int(np.argmin(sse_f))
     rms = math.sqrt(sse_f[j] / len(t_h))
     return float(fine[j]), rms
@@ -83,11 +102,12 @@ def main():
         w = csv.writer(f)
         w.writerow(["cup", "depth_mm", "t50_h_at_D_guess", "t50_h_low_D", "t50_h_high_D", "pct_released_at_72h"])
         for cup, L in WELLS.items():
-            w.writerow([cup, L, round(t50_hours(L), 2), round(t50_hours(L, D_RANGE[0]), 2),
-                        round(t50_hours(L, D_RANGE[1]), 2), round(100 * float(fraction_released(72, L)), 1)])
-            print(f"{cup}: depth {L} mm -> predicted t50 {t50_hours(L):.1f} h "
-                  f"(range {t50_hours(L, D_RANGE[1]):.1f}-{t50_hours(L, D_RANGE[0]):.1f} h), "
-                  f"{100 * float(fraction_released(72, L)):.0f}% out by 72 h")
+            h = LOADED.get(cup)
+            a, lo_, hi_ = t50_numeric(L, D_GUESS, h), t50_numeric(L, D_RANGE[1], h), t50_numeric(L, D_RANGE[0], h)
+            out72 = 100 * float(fraction_released(72, L, D_GUESS, h))
+            w.writerow([cup, L, round(a, 2), round(t50_numeric(L, D_RANGE[0], h), 2), round(lo_, 2), round(out72, 1)])
+            print(f"{cup}: depth {L} mm{' (dye in bottom ' + str(h) + ' mm)' if h else ''} -> predicted t50 {a:.1f} h "
+                  f"(range {lo_:.1f}-{hi_:.1f} h), {out72:.0f}% out by 72 h")
 
     try:
         import matplotlib
@@ -97,18 +117,20 @@ def main():
         print("matplotlib not installed, skipping the plot")
         return
 
-    colours = {"W1": "#c0392b", "W2": "#d68910", "W2N": "#7d6608", "W3": "#1f4e79"}
+    colours = {"W1": "#c0392b", "W2": "#d68910", "W2N": "#7d6608", "W3": "#1f4e79", "W3C": "#2e8b57"}
     photo_times = [0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 72]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), gridspec_kw={"width_ratios": [1.25, 1]})
     tl = np.logspace(-1, np.log10(72), 600)
     for ax, tt in zip(axes, (t, tl)):
         for cup, L in WELLS.items():
-            lo = fraction_released(tt, L, D_RANGE[0]) * 100
-            hi = fraction_released(tt, L, D_RANGE[1]) * 100
+            h = LOADED.get(cup)
+            lo = fraction_released(tt, L, D_RANGE[0], h) * 100
+            hi = fraction_released(tt, L, D_RANGE[1], h) * 100
             ax.fill_between(tt, lo, hi, color=colours[cup], alpha=0.15, lw=0)
-            h = t50_hours(L)
-            ax.plot(tt, fraction_released(tt, L) * 100, color=colours[cup], lw=2, ls="--" if cup == "W2N" else "-",
-                    label=f"{cup}: {L} mm deep, t50 ≈ {h:.1f} h" if h < 10 else f"{cup}: {L} mm deep, t50 ≈ {h:.0f} h")
+            t5 = t50_numeric(L, D_GUESS, h)
+            name = f"{cup}: {L} mm deep" if not h else f"{cup}: dye {h} mm under {L - h:g} mm plain gel"
+            ax.plot(tt, fraction_released(tt, L, D_GUESS, h) * 100, color=colours[cup], lw=2, ls="--" if cup == "W2N" else "-",
+                    label=f"{name}, t50 ≈ {t5:.1f} h" if t5 < 10 else f"{name}, t50 ≈ {t5:.0f} h")
         for x in photo_times:
             ax.axvline(x, color="0.87", lw=0.6, zorder=0)
         ax.set_ylim(0, 102)
@@ -117,7 +139,7 @@ def main():
             ax.spines[side].set_visible(False)
     axes[0].set_xlim(0, 72)
     axes[0].set_ylabel("% of dye dose released")
-    axes[0].set_title("Prediction before the run: same 1.0 cm³, only depth changes", loc="left", fontsize=10)
+    axes[0].set_title("Prediction before the run: five gel-depot designs", loc="left", fontsize=10)
     axes[0].legend(frameon=False, fontsize=8.5, loc="lower right")
     axes[1].set_xscale("log")
     axes[1].set_xlim(0.1, 72)
@@ -125,7 +147,7 @@ def main():
     axes[1].minorticks_off()
     axes[1].set_xticklabels(["0.25", "1", "4", "16", "64"])
     axes[1].set_title("Log time: double the depth, 4x later", loc="left", fontsize=10)
-    fig.text(0.01, 0.01, "Shading: D from 3 to 6 × 10⁻¹⁰ m²/s. Theory: 1-D diffusion from a sealed-floor slab (Crank 1975).",
+    fig.text(0.01, 0.01, "Shading: D from 3 to 6 × 10⁻¹⁰ m²/s. Theory: 1-D diffusion from a sealed-floor slab (Crank 1975); W3C has a drug-free top layer.",
              fontsize=7, color="0.4")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(OUT / "predicted_release.png", dpi=200)

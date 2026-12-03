@@ -36,7 +36,7 @@ from pathlib import Path
 
 import numpy as np
 
-from release_theory import D_GUESS, T50_CONST, WELLS, t50_hours
+from release_theory import D_GUESS, LOADED, T50_CONST, WELLS, fraction_released, t50_numeric
 
 HALF_LIFE_H = 6 * 24
 DOSE_EVERY_H = 7 * 24
@@ -85,8 +85,9 @@ def week_stats(t, level, week=WEEKS):
     return peak, trough, peak / trough
 
 
-def cup_t50s():
-    """Release t50 in the jar for each cup: from fitted D if the analysis has run, else theory."""
+def cup_cases():
+    """Each cup's own theoretical release curve, with your fitted D if the analysis has run,
+    stretched in time so 72 h in the jar = 7 days."""
     f = OUT / "summary.csv"
     fitted = {}
     if f.exists():
@@ -98,20 +99,23 @@ def cup_t50s():
                     pass
     out = []
     for cup, L in WELLS.items():
-        if cup == "W2N":   # control cup, same depth as W2; not a separate release speed
+        if cup == "W2N":   # control cup, same release shape as W2
             continue
-        if fitted.get(cup):
-            out.append((cup, "measured", t50_hours(L, float(np.mean(fitted[cup])))))
-        else:
-            out.append((cup, "predicted", t50_hours(L, D_GUESS)))
+        D = float(np.mean(fitted[cup])) if fitted.get(cup) else D_GUESS
+        src = "measured" if fitted.get(cup) else "predicted"
+        h = LOADED.get(cup)
+        F = lambda t, _x, L=L, D=D, h=h: fraction_released(np.maximum(np.asarray(t, float), 0) / STRETCH, L, D, h)
+        t50_body = t50_numeric(L, D, h) * STRETCH
+        out.append((cup, src, F, t50_body))
     return out
 
 
 def main():
     OUT.mkdir(exist_ok=True)
     cases = [("instant", F_instant, None, None)]
-    for cup, src, t50_jar in cup_t50s():
-        cases.append((f"{cup} cup ({src}), t50 {t50_jar * STRETCH / 24:.2f} d", F_diffusion, t50_jar * STRETCH, cup))
+    for cup, src, F, t50_body in cup_cases():
+        label = f"{cup} {'coated depot' if cup in LOADED else 'cup'} ({src}), t50 {t50_body / 24:.2f} d"
+        cases.append((label, F, t50_body, cup))
 
     rows, curves = [], []
     for name, F, t50, cup in cases:
@@ -154,7 +158,7 @@ def main():
         print("matplotlib not installed, skipping plots")
         return
 
-    col = {None: "0.55", "W1": "#c0392b", "W2": "#d68910", "W2N": "#7d6608", "W3": "#1f4e79"}
+    col = {None: "0.55", "W1": "#c0392b", "W2": "#d68910", "W2N": "#7d6608", "W3": "#1f4e79", "W3C": "#2e8b57"}
     fig, ax = plt.subplots(figsize=(8, 4.2))
     for name, cup, t, lv in curves:
         ax.plot(t / 24, lv / top * 100, color=col[cup], lw=1.5 if cup else 1.1, label=name)

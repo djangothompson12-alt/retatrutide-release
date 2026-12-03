@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release_theory import WELLS, fraction_released  # noqa: E402
+from release_theory import LOADED, WELLS, fraction_released  # noqa: E402
 
 TRUE_D = 4.5e-10
 TIMES = [0, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 72]
@@ -26,10 +26,10 @@ out = Path(sys.argv[1] if len(sys.argv) > 1 else "tests/fake")
 
 names = ["CAL_0", "CAL_25", "CAL_50", "CAL_100"] + ["W2_rep1", "W1_rep1", "W3_rep1", "W2N_rep1", "W1_rep2",
                                                      "W3_rep2", "W2N_rep2", "W2_rep2", "W3_rep3", "W1_rep3",
-                                                     "W2N_rep3", "W2_rep3"]
-GEL_G = {n: (0.50 if n.startswith("W2N") else 1.00) for n in names if not n.startswith("CAL")}
+                                                     "W2N_rep3", "W2_rep3", "W3C_rep1", "W3C_rep2", "W3C_rep3"]
+GEL_G = {n: (0.50 if n.startswith(("W2N", "W3C")) else 1.00) for n in names if not n.startswith("CAL")}
 jar_D = {n: TRUE_D * rng.normal(1, 0.10) for n in names if not n.startswith("CAL")}
-W, H = 3000, 900
+W, H = 3600, 900
 xs = np.linspace(0.05, 0.95, len(names))
 
 with open(out / "jars.csv", "w", newline="") as f:
@@ -45,12 +45,12 @@ for t in TIMES:
     d = ImageDraw.Draw(im)
     for n, x in zip(names, xs):
         pct = float(n.split("_")[1]) if n.startswith("CAL") else \
-            100 * GEL_G[n] * float(fraction_released(t, WELLS[n.split("_")[0]], jar_D[n]))
+            100 * GEL_G[n] * float(fraction_released(t, WELLS[n.split("_")[0]], jar_D[n], LOADED.get(n.split("_")[0])))
         A = 0.9 * pct / 100                  # absorbance of a full dose across the jar, red light
         r = 245 * light * (10 ** -A) ** gamma
         g = 243 * light * (10 ** (-0.25 * A)) ** gamma
         b = 238 * light * (10 ** (-0.05 * A))
-        cx, jw = int(x * W), int(0.045 * W)
+        cx, jw = int(x * W), int(0.04 * W)
         d.rectangle([cx - jw // 2, int(0.15 * H), cx + jw // 2, int(0.85 * H)], fill=(int(r), int(g), int(b)),
                     outline=(180, 180, 180), width=3)
         d.rectangle([cx - 30, int(0.80 * H), cx + 30, int(0.85 * H)], fill=(230, 230, 230))  # the cup

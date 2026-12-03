@@ -15,11 +15,11 @@ Files it needs:
       CAL_25,0.13,0.45
       CAL_50,0.20,0.45
       CAL_100,0.27,0.45
-      W1_rep1,0.34,0.45     <- <cup>_<anything>; cup must be W1, W2, W2N or W3
+      W1_rep1,0.34,0.45     <- <cup>_<anything>; cup must be W1, W2, W2N, W3 or W3C
       ...                      x, y = centre of the box as a fraction of photo width/height
   4th column gel_g (weighed gel in each test cup) corrects for differences in
-  fill. Leave it blank for the calibration jars. REQUIRED for W2N cups, which
-  hold only about 0.5 g.
+  fill. Leave it blank for the calibration jars. REQUIRED for W2N and W3C cups,
+  which hold only about 0.5 g of dye gel.
 
   Put the boxes in the stirred water, well ABOVE the cups and below the surface,
   at the same height on every jar.
@@ -44,14 +44,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from release_theory import WELLS, fit_D, fraction_released, t50_hours
+from release_theory import LOADED, WELLS, fit_D, fraction_released, t50_numeric
 
 BOX = 0.02           # half-width of each measuring box, as a fraction of photo width
 CHANNEL = 0          # 0 = red channel (use for BLUE dye), 1 = green (for RED dye)
 LAG_THRESHOLD = 5.0  # % released that counts as "started"
 PHOTOS = Path("photos")
 OUT = Path("results")
-COLOURS = {"W1": "#c0392b", "W2": "#d68910", "W2N": "#7d6608", "W3": "#1f4e79"}
+COLOURS = {"W1": "#c0392b", "W2": "#d68910", "W2N": "#7d6608", "W3": "#1f4e79", "W3C": "#2e8b57"}
 
 
 def _rows(path):
@@ -173,7 +173,7 @@ def analyse():
         peaky = rate.max() / mean_rate if mean_rate == mean_rate else np.nan
         cup = cup_of(n)
         if cup in WELLS:
-            D, rms = fit_D(t, pct / 100.0, WELLS[cup])
+            D, rms = fit_D(t, pct / 100.0, WELLS[cup], LOADED.get(cup))
         else:
             D, rms = np.nan, np.nan
         summary.append([n, cup, round(lag, 2), round(t50, 2), round(final, 1), round(rate.max(), 2),
@@ -199,7 +199,7 @@ def analyse():
             return (round(v.mean(), 2), round(v.min(), 2), round(v.max(), 2)) if len(v) else ("", "", "")
         t50m, t50lo, t50hi = stat(3)
         Dm, Dlo, Dhi = stat(7)
-        pred = round(t50_hours(WELLS[cup]), 2) if cup in WELLS else ""
+        pred = round(t50_numeric(WELLS[cup], loaded_mm=LOADED.get(cup)), 2) if cup in WELLS else ""
         shape_rows.append([cup, len(rows), WELLS.get(cup, ""), t50m, t50lo, t50hi, pred, Dm, Dlo, Dhi,
                            *stat(6)[:1]])
     base = next((r[3] for r in shape_rows if r[0] == "W1" and r[3] != ""), None)
@@ -218,7 +218,7 @@ def analyse():
             print(f"{r['cup']:<4} {r['t50_mean_h']:>6} h ({r['t50_min_h']}-{r['t50_max_h']}){'':<6} "
                   f"{r['t50_predicted_h']:>6} h{'':<6} {r['D_mean_e-10']:>5} ({r['D_min_e-10']}-{r['D_max_e-10']}){'':<10} "
                   f"{r['t50_ratio_to_W1']}")
-    print("Theory says t50 should go W1 : W2 : W3 = 1 : 4 : 16, W2N should match W2, and all D values should agree.")
+    print("Theory: t50 W1 : W2 : W3 = 1 : 4 : 16; W2N matches W2; W3C (barrier layer) starts late and has no burst; all D values agree.")
 
     plot(data, summary)
     print(f"Done: {len(samples)} jars. See results/shape_summary.csv and results/curves.png")
@@ -252,7 +252,7 @@ def plot(data, summary):
                 continue
             tmax = max(q[0] for pts in data.values() for q in pts)
             tt = np.logspace(-1.3, math.log10(tmax), 400) if log else np.linspace(0, tmax, 600)
-            ax.plot(tt, fraction_released(tt, WELLS[cup], float(np.mean(Ds))) * 100, color=COLOURS[cup], lw=1.6,
+            ax.plot(tt, fraction_released(tt, WELLS[cup], float(np.mean(Ds)), LOADED.get(cup)) * 100, color=COLOURS[cup], lw=1.6,
                     label=f"{cup} diffusion fit, D = {np.mean(Ds) * 1e10:.1f}e-10")
         ax.set_ylim(0, 110)
         ax.set_xlabel("Time in water (hours)")
